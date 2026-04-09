@@ -35,7 +35,8 @@ type Log struct {
 }
 
 func NewLog(database *db.DB, aiProvider func() (ai.Provider, error)) *Log {
-	return &Log{db: database, aiProvider: aiProvider, list: component.NewEntryList(), modal: component.NewModal()}
+	buckets, _ := database.ListBuckets()
+	return &Log{db: database, aiProvider: aiProvider, list: component.NewEntryList(), form: component.NewEntryForm(buckets), modal: component.NewModal()}
 }
 
 type logEntriesMsg struct{ entries []db.Entry }

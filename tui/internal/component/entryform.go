@@ -127,28 +127,40 @@ type EntryFormSubmitMsg struct {
 func (f EntryForm) Update(msg tea.Msg) (EntryForm, tea.Cmd) {
 	var cmds []tea.Cmd
 
-	if msg, ok := msg.(tea.KeyMsg); ok {
-		switch msg.String() {
-		case "tab":
-			f.nextField()
+	if kmsg, ok := msg.(tea.KeyMsg); ok {
+		switch kmsg.String() {
+		case "tab", "ctrl+j":
+			f.content.Blur()
+			f.shoutoutPerson.Blur()
+			f.focusedField++
+			if f.focusedField == FieldShoutout && f.SelectedEntryType() != "shoutout" { f.focusedField++ }
+			if int(f.focusedField) > int(FieldSubmit) { f.focusedField = FieldContent }
+			if f.focusedField == FieldContent { f.content.Focus() }
+			if f.focusedField == FieldShoutout { f.shoutoutPerson.Focus() }
 			return f, nil
 		case "shift+tab":
-			f.prevField()
+			f.content.Blur()
+			f.shoutoutPerson.Blur()
+			f.focusedField--
+			if f.focusedField == FieldShoutout && f.SelectedEntryType() != "shoutout" { f.focusedField-- }
+			if f.focusedField < FieldContent { f.focusedField = FieldSubmit }
+			if f.focusedField == FieldContent { f.content.Focus() }
+			if f.focusedField == FieldShoutout { f.shoutoutPerson.Focus() }
 			return f, nil
 		case "left", "right":
 			if f.focusedField == FieldEntryType {
-				if msg.String() == "left" && f.entryType > 0 { f.entryType-- }
-				if msg.String() == "right" && f.entryType < len(entryTypes)-1 { f.entryType++ }
+				if kmsg.String() == "left" && f.entryType > 0 { f.entryType-- }
+				if kmsg.String() == "right" && f.entryType < len(entryTypes)-1 { f.entryType++ }
 				return f, nil
 			}
 			if f.focusedField == FieldBucket && len(f.buckets) > 0 {
-				if msg.String() == "left" && f.bucket > 0 { f.bucket-- }
-				if msg.String() == "right" && f.bucket < len(f.buckets)-1 { f.bucket++ }
+				if kmsg.String() == "left" && f.bucket > 0 { f.bucket-- }
+				if kmsg.String() == "right" && f.bucket < len(f.buckets)-1 { f.bucket++ }
 				return f, nil
 			}
 			if f.focusedField == FieldImpact {
-				if msg.String() == "left" && f.impact > 0 { f.impact-- }
-				if msg.String() == "right" && f.impact < len(impactLevels)-1 { f.impact++ }
+				if kmsg.String() == "left" && f.impact > 0 { f.impact-- }
+				if kmsg.String() == "right" && f.impact < len(impactLevels)-1 { f.impact++ }
 				return f, nil
 			}
 		case "enter":
@@ -176,30 +188,6 @@ func (f EntryForm) Update(msg tea.Msg) (EntryForm, tea.Cmd) {
 		cmds = append(cmds, cmd)
 	}
 	return f, tea.Batch(cmds...)
-}
-
-func (f *EntryForm) nextField() {
-	f.content.Blur()
-	f.shoutoutPerson.Blur()
-	f.focusedField++
-	if f.focusedField == FieldShoutout && f.SelectedEntryType() != "shoutout" { f.focusedField++ }
-	if int(f.focusedField) > int(FieldSubmit) { f.focusedField = FieldContent }
-	switch f.focusedField {
-	case FieldContent: f.content.Focus()
-	case FieldShoutout: f.shoutoutPerson.Focus()
-	}
-}
-
-func (f *EntryForm) prevField() {
-	f.content.Blur()
-	f.shoutoutPerson.Blur()
-	f.focusedField--
-	if f.focusedField == FieldShoutout && f.SelectedEntryType() != "shoutout" { f.focusedField-- }
-	if f.focusedField < FieldContent { f.focusedField = FieldSubmit }
-	switch f.focusedField {
-	case FieldContent: f.content.Focus()
-	case FieldShoutout: f.shoutoutPerson.Focus()
-	}
 }
 
 func (f EntryForm) View() string {
